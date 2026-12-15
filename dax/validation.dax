@@ -1,0 +1,18 @@
+EVALUATE
+ROW(
+    "Order lines", [Order Lines],
+    "Sales", [Total Sales],
+    "Profit", [Total Profit],
+    "Margin", [Profit Margin %],
+    "Orders", [Orders],
+    "Customers", [Customers],
+    "Units", [Units Sold],
+    "AOV", [Average Order Value],
+    "Repeat customers", [Repeat Customers],
+    "Repeat share", [Repeat Customer %],
+    "Loss lines", [Loss-making Lines],
+    "Loss amount", [Loss Amount]
+)
+
+EVALUATE
+SUMMARIZECOLUMNS(DimDate[Year], "Sales", [Total Sales], "Profit", [Total Profit], "Orders", [Orders])

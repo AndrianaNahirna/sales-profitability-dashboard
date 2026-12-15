@@ -1,0 +1,203 @@
+table FactSales
+
+	measure 'Total Sales' = SUM(FactSales[Sales])
+		formatString: $#,##0.00
+		displayFolder: Financial
+
+	measure 'Total Profit' = SUM(FactSales[Profit])
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: Financial
+
+	measure 'Implied Costs' = [Total Sales] - [Total Profit]
+		formatString: $#,##0.00
+		displayFolder: Financial
+
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Sales])
+		formatString: 0.00%
+		displayFolder: Financial
+
+	measure 'Orders' = DISTINCTCOUNT(FactSales[Order ID])
+		formatString: #,##0
+		displayFolder: Sales
+
+	measure 'Units Sold' = SUM(FactSales[Quantity])
+		formatString: #,##0
+		displayFolder: Sales
+
+	measure 'Order Lines' = COUNTROWS(FactSales)
+		formatString: #,##0
+		displayFolder: Sales
+
+	measure 'Average Order Value' = DIVIDE([Total Sales], [Orders])
+		formatString: $#,##0.00
+		displayFolder: Sales
+
+	measure 'Customers' = DISTINCTCOUNT(FactSales[Customer ID])
+		formatString: #,##0
+		displayFolder: Customers
+
+	measure 'Sales per Customer' = DIVIDE([Total Sales], [Customers])
+		formatString: $#,##0.00
+		displayFolder: Customers
+
+	measure 'Repeat Customers' = COUNTROWS(FILTER(VALUES(FactSales[Customer ID]), CALCULATE(DISTINCTCOUNT(FactSales[Order ID])) > 1)) + 0
+		formatString: #,##0
+		displayFolder: Customers
+
+	measure 'Repeat Customer %' = DIVIDE([Repeat Customers], [Customers])
+		formatString: 0.00%
+		displayFolder: Customers
+
+	measure 'Average Line Discount %' = AVERAGE(FactSales[Discount])
+		formatString: 0.00%
+		displayFolder: Profitability
+
+	measure 'Loss-making Lines' = CALCULATE([Order Lines], KEEPFILTERS(FactSales[Profit] < 0)) + 0
+		formatString: #,##0
+		displayFolder: Profitability
+
+	measure 'Loss-making Line %' = DIVIDE([Loss-making Lines], [Order Lines])
+		formatString: 0.00%
+		displayFolder: Profitability
+
+	measure 'Loss Amount' = -CALCULATE([Total Profit], KEEPFILTERS(FactSales[Profit] < 0)) + 0
+		formatString: $#,##0.00
+		displayFolder: Profitability
+
+	measure 'Sales Previous Year' = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(DimDate[Date]))
+		formatString: $#,##0.00
+		displayFolder: Time intelligence
+
+	measure 'Sales YoY %' = IF(NOT ISBLANK([Sales Previous Year]), DIVIDE([Total Sales] - [Sales Previous Year], [Sales Previous Year]))
+		formatString: 0.00%
+		displayFolder: Time intelligence
+
+	measure 'Profit Previous Year' = CALCULATE([Total Profit], SAMEPERIODLASTYEAR(DimDate[Date]))
+		formatString: $#,##0.00
+		displayFolder: Time intelligence
+
+	measure 'Profit YoY %' = IF(NOT ISBLANK([Profit Previous Year]) && [Profit Previous Year] > 0, DIVIDE([Total Profit] - [Profit Previous Year], [Profit Previous Year]))
+		formatString: 0.00%
+		displayFolder: Time intelligence
+
+	measure 'Profit Change YoY' = IF(NOT ISBLANK([Profit Previous Year]), [Total Profit] - [Profit Previous Year])
+		formatString: $#,##0.00
+		displayFolder: Time intelligence
+
+	measure 'Avg Ship Days' = AVERAGEX(VALUES(FactSales[Order ID]), CALCULATE(MAX(FactSales[Ship Days])))
+		formatString: 0.0
+		displayFolder: Operations
+
+	measure 'Region Sales Share %' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(DimGeography[Region])))
+		formatString: 0.00%
+		displayFolder: Geography
+
+	measure 'Category Sales Share %' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(DimProduct[Category])))
+		formatString: 0.00%
+		displayFolder: Sales
+
+	measure 'Orders per Customer' = DIVIDE([Orders], [Customers])
+		formatString: 0.00
+		displayFolder: Customers
+
+	column 'Row ID'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Row ID
+		isHidden
+
+	column 'Order ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Order ID
+
+	column 'Order Date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: Order Date
+		formatString: yyyy-MM-dd
+
+	column 'Ship Date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: Ship Date
+		formatString: yyyy-MM-dd
+
+	column 'Ship Mode'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ship Mode
+
+	column 'Customer ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column CustomerKey
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CustomerKey
+		isHidden
+
+	column ProductKey
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductKey
+		isHidden
+
+	column GeographyKey
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GeographyKey
+		isHidden
+
+	column Sales
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Sales
+		formatString: $#,##0.00
+
+	column Quantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column Discount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Discount
+		formatString: 0.00%
+
+	column Profit
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Profit
+		formatString: $#,##0.00
+
+	column 'Discount Band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Discount Band
+		sortByColumn: 'Discount Sort'
+
+	column 'Discount Sort'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Discount Sort
+		isHidden
+
+	column 'Ship Days'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Ship Days
+
+	partition FactSales = m
+		mode: import
+		source =
+			let
+			    Source = StgOrders,
+			    Fact = Table.SelectColumns(Source, {"Row ID","Order ID","Order Date","Ship Date","Ship Mode",
+			        "Customer ID","CustomerKey","ProductKey","GeographyKey","Sales","Quantity","Discount","Profit",
+			        "Discount Band","Discount Sort","Ship Days"})
+			in
+			    Fact

@@ -1,0 +1,26 @@
+table DimCustomer
+
+	column CustomerKey
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CustomerKey
+		isHidden
+
+	column 'Customer ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+
+	partition DimCustomer = m
+		mode: import
+		source =
+			let
+			    Source = StgOrders,
+			    Dimension = Table.Distinct(Table.SelectColumns(Source, {"CustomerKey", "Customer ID", "Segment"}))
+			in
+			    Dimension

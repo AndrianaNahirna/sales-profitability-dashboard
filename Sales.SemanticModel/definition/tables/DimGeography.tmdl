@@ -1,0 +1,36 @@
+table DimGeography
+
+	column GeographyKey
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GeographyKey
+		isHidden
+
+	column Country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column State
+		dataType: string
+		summarizeBy: none
+		sourceColumn: State
+
+	column City
+		dataType: string
+		summarizeBy: none
+		sourceColumn: City
+
+	partition DimGeography = m
+		mode: import
+		source =
+			let
+			    Source = StgOrders,
+			    Dimension = Table.Distinct(Table.SelectColumns(Source, {"GeographyKey", "Country", "Region", "State", "City"}))
+			in
+			    Dimension

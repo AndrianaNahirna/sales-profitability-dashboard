@@ -1,0 +1,76 @@
+// Create measures individually using Modeling > New measure if TMDL is unavailable.
+
+// Financial | Format: $#,##0.00
+Total Sales = SUM(FactSales[Sales])
+
+// Financial | Format: $#,##0.00;($#,##0.00);$0.00
+Total Profit = SUM(FactSales[Profit])
+
+// Financial | Format: $#,##0.00
+Implied Costs = [Total Sales] - [Total Profit]
+
+// Financial | Format: 0.0%
+Profit Margin % = DIVIDE([Total Profit], [Total Sales])
+
+// Sales | Format: #,##0
+Orders = DISTINCTCOUNT(FactSales[Order ID])
+
+// Sales | Format: #,##0
+Units Sold = SUM(FactSales[Quantity])
+
+// Sales | Format: #,##0
+Order Lines = COUNTROWS(FactSales)
+
+// Sales | Format: $#,##0.00
+Average Order Value = DIVIDE([Total Sales], [Orders])
+
+// Customers | Format: #,##0
+Customers = DISTINCTCOUNT(FactSales[Customer ID])
+
+// Customers | Format: $#,##0.00
+Sales per Customer = DIVIDE([Total Sales], [Customers])
+
+// Customers | Format: #,##0
+Repeat Customers = COUNTROWS(FILTER(VALUES(FactSales[Customer ID]), CALCULATE(DISTINCTCOUNT(FactSales[Order ID])) > 1)) + 0
+
+// Customers | Format: 0.0%
+Repeat Customer % = DIVIDE([Repeat Customers], [Customers])
+
+// Profitability | Format: 0.0%
+Average Line Discount % = AVERAGE(FactSales[Discount])
+
+// Profitability | Format: #,##0
+Loss-making Lines = CALCULATE([Order Lines], KEEPFILTERS(FactSales[Profit] < 0)) + 0
+
+// Profitability | Format: 0.0%
+Loss-making Line % = DIVIDE([Loss-making Lines], [Order Lines])
+
+// Profitability | Format: $#,##0.00
+Loss Amount = -CALCULATE([Total Profit], KEEPFILTERS(FactSales[Profit] < 0)) + 0
+
+// Time intelligence | Format: $#,##0.00
+Sales Previous Year = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(DimDate[Date]))
+
+// Time intelligence | Format: 0.0%
+Sales YoY % = IF(NOT ISBLANK([Sales Previous Year]), DIVIDE([Total Sales] - [Sales Previous Year], [Sales Previous Year]))
+
+// Time intelligence | Format: $#,##0.00
+Profit Previous Year = CALCULATE([Total Profit], SAMEPERIODLASTYEAR(DimDate[Date]))
+
+// Time intelligence | Format: 0.0%
+Profit YoY % = IF(NOT ISBLANK([Profit Previous Year]) && [Profit Previous Year] > 0, DIVIDE([Total Profit] - [Profit Previous Year], [Profit Previous Year]))
+
+// Time intelligence | Format: $#,##0.00
+Profit Change YoY = IF(NOT ISBLANK([Profit Previous Year]), [Total Profit] - [Profit Previous Year])
+
+// Operations | Format: 0.0
+Avg Ship Days = AVERAGEX(VALUES(FactSales[Order ID]), CALCULATE(MAX(FactSales[Ship Days])))
+
+// Geography | Format: 0.0%
+Region Sales Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(DimGeography[Region])))
+
+// Sales | Format: 0.0%
+Category Sales Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(DimProduct[Category])))
+
+// Customers | Format: 0.00
+Orders per Customer = DIVIDE([Orders], [Customers])

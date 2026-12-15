@@ -1,0 +1,9 @@
+# Local data and Power BI caches
+data/raw/*
+!data/raw/.gitkeep
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+*.pbix
+.venv/
+__pycache__/

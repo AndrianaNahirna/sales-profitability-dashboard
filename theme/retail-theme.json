@@ -1,0 +1,36 @@
+{
+  "name": "Slate & Teal | Retail",
+  "dataColors": [
+    "#167D83",
+    "#315D8A",
+    "#D08A46",
+    "#64748B",
+    "#845DA8",
+    "#418764",
+    "#A64F5A",
+    "#A6B4C3"
+  ],
+  "background": "#F3F6FA",
+  "foreground": "#182B40",
+  "tableAccent": "#167D83",
+  "good": "#167D83",
+  "neutral": "#D08A46",
+  "bad": "#B6424A",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#182B40"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#42566B"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#182B40"
+    }
+  }
+}

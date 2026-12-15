@@ -1,0 +1,15 @@
+relationship 24fda0cb-5e48-5d6c-84ef-d85693f140b6
+	fromColumn: FactSales.CustomerKey
+	toColumn: DimCustomer.CustomerKey
+
+relationship f3f52bc1-5176-5adc-a9f6-67a873390d78
+	fromColumn: FactSales.ProductKey
+	toColumn: DimProduct.ProductKey
+
+relationship 771f9de4-a7a1-532c-bae3-b49b490d151e
+	fromColumn: FactSales.GeographyKey
+	toColumn: DimGeography.GeographyKey
+
+relationship 38185825-ed6f-59a6-813b-c7489531fa33
+	fromColumn: FactSales.'Order Date'
+	toColumn: DimDate.Date
